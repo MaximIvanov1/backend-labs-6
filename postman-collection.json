@@ -1,0 +1,528 @@
+{
+  "info": {
+    "_postman_id": "lab6-keycloak-auth",
+    "name": "Lab 6 - Laravel Keycloak Authentication",
+    "description": "Postman collection for testing Keycloak authentication flows with Laravel API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Get Token - Password Flow (Viewer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.environment.set('access_token', jsonData.access_token);",
+                  "    pm.environment.set('token_type', jsonData.token_type);",
+                  "    console.log('Token received:', jsonData.access_token.substring(0, 20) + '...');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "subscriber-app"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "YOUR_CLIENT_SECRET_HERE"
+                },
+                {
+                  "key": "username",
+                  "value": "viewer@test.com"
+                },
+                {
+                  "key": "password",
+                  "value": "password123"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8080/realms/subscriber-realm/protocol/openid-connect/token",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "realms",
+                "subscriber-realm",
+                "protocol",
+                "openid-connect",
+                "token"
+              ]
+            },
+            "description": "Отримує токен за допомогою Password Credentials Flow для користувача viewer@test.com (має роль SubscriberApiViewer)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Token - Password Flow (Writer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.environment.set('access_token_writer', jsonData.access_token);",
+                  "    console.log('Writer token received');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "subscriber-app"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "YOUR_CLIENT_SECRET_HERE"
+                },
+                {
+                  "key": "username",
+                  "value": "writer@test.com"
+                },
+                {
+                  "key": "password",
+                  "value": "password123"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8080/realms/subscriber-realm/protocol/openid-connect/token",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "realms",
+                "subscriber-realm",
+                "protocol",
+                "openid-connect",
+                "token"
+              ]
+            },
+            "description": "Отримує токен за допомогою Password Credentials Flow для користувача writer@test.com (має ролі SubscriberApiViewer та SubscriberApiWriter)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Token - Client Credentials Flow",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.environment.set('client_token', jsonData.access_token);",
+                  "    console.log('Client credentials token received');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials"
+                },
+                {
+                  "key": "client_id",
+                  "value": "subscriber-app"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "YOUR_CLIENT_SECRET_HERE"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8080/realms/subscriber-realm/protocol/openid-connect/token",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "realms",
+                "subscriber-realm",
+                "protocol",
+                "openid-connect",
+                "token"
+              ]
+            },
+            "description": "Отримує токен за допомогою Client Credentials Flow (сервіс-до-сервісу автентифікація)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Info",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/api/user",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "api",
+                "user"
+              ]
+            },
+            "description": "Отримує інформацію про поточного авторизованого користувача та його ролі"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Public Endpoints",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8000/api/public/health",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "api",
+                "public",
+                "health"
+              ]
+            },
+            "description": "Публічний ендпоінт для перевірки статусу API (не потребує авторизації)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Subscribers - Read Operations",
+      "item": [
+        {
+          "name": "List All Subscribers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/api/subscribers",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "api",
+                "subscribers"
+              ]
+            },
+            "description": "Отримує список всіх підписників. Вимагає роль SubscriberApiViewer (або SubscriberApiWriter)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Subscriber by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/api/subscribers/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "api",
+                "subscribers",
+                "1"
+              ]
+            },
+            "description": "Отримує дані конкретного підписника за ID. Вимагає роль SubscriberApiViewer (або SubscriberApiWriter)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Subscribers - Write Operations",
+      "item": [
+        {
+          "name": "Create New Subscriber",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token_writer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Subscriber\",\n  \"email\": \"new@example.com\",\n  \"phone\": \"+380123456789\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/subscribers",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "api",
+                "subscribers"
+              ]
+            },
+            "description": "Створює нового підписника. Вимагає роль SubscriberApiWriter"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Subscriber",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token_writer}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Name\",\n  \"email\": \"updated@example.com\",\n  \"phone\": \"+380987654321\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/subscribers/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "api",
+                "subscribers",
+                "1"
+              ]
+            },
+            "description": "Оновлює дані існуючого підписника. Вимагає роль SubscriberApiWriter"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Subscriber",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token_writer}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/api/subscribers/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "api",
+                "subscribers",
+                "1"
+              ]
+            },
+            "description": "Видаляє підписника. Вимагає роль SubscriberApiWriter"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Error Scenarios",
+      "item": [
+        {
+          "name": "Access Denied - No Token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8000/api/subscribers",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "api",
+                "subscribers"
+              ]
+            },
+            "description": "Спроба отримати доступ без токена авторизації - повинна повернути 401 Unauthorized"
+          },
+          "response": []
+        },
+        {
+          "name": "Forbidden - Viewer Trying to Write",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Forbidden Subscriber\",\n  \"email\": \"forbidden@example.com\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/subscribers",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "api",
+                "subscribers"
+              ]
+            },
+            "description": "Спроба користувача з роллю SubscriberApiViewer створити підписника - повинна повернути 403 Forbidden"
+          },
+          "response": []
+        },
+        {
+          "name": "Not Found",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/api/subscribers/99999",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "api",
+                "subscribers",
+                "99999"
+              ]
+            },
+            "description": "Спроба отримати неіснуючого підписника - повинна повернути 404 Not Found"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "access_token_writer",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "client_token",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
